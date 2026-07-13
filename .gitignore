@@ -1,0 +1,55 @@
+﻿# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Virtual environment
+venv/
+.venv/
+env/
+
+# Node
+node_modules/
+.pnpm-store/
+
+# Frontend source (already built into backend/static)
+frontend/
+
+# Uploads (user data, recreated on startup)
+backend/uploads/
+backend/data.db
+
+# OS
+Thumbs.db
+.DS_Store
+
+# IDE
+.vscode/
+.idea/
+
+# Logs
+*.log
+server.log
+
+# Local startup scripts
+start.bat
+start-online.bat
+setup-ngrok.bat
+start_server.bat
+
+# BepInEx (game modding framework, unrelated to the web app)
+BepInEx/
+
+# Game files (unrelated)
+winhttp.dll
+doorstop_config.ini
+.doorstop_version
+
+# Scratch / test files from development
+fix.py
+fix2.py
+fix4.py
+check_html.py

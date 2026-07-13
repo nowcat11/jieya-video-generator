@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>解压视频生成器</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;background:#f1f5f9;color:#1e293b;min-height:100vh;display:flex;flex-direction:column}
+a{text-decoration:none;color:inherit}
+nav{background:#fff;border-bottom:1px solid #e2e8f0;position:sticky;top:0;z-index:50;padding:0 16px;height:56px;display:flex;align-items:center;justify-content:space-between}
+.logo{font-weight:600;font-size:18px;color:#2563eb;display:flex;align-items:center;gap:8px}
+.tabs{display:flex;gap:4px}
+.tabs a{padding:6px 12px;border-radius:8px;font-size:14px;color:#475569;transition:all 0.15s}
+.tabs a:hover{background:#f1f5f9}
+.tabs a.active{background:#eff6ff;color:#2563eb}
+main{flex:1;max-width:1280px;margin:0 auto;padding:24px 16px;width:100%}
+.page{display:none}
+.page.active{display:block}
+.card{background:#fff;border-radius:12px;border:1px solid #e2e8f0;padding:16px;margin-bottom:16px}
+.ct{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500;color:#475569;margin-bottom:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 16px;border-radius:8px;font-size:14px;font-weight:500;border:1px solid #e2e8f0;cursor:pointer;background:#fff;color:#475569}
+.btn-p{background:#2563eb;color:#fff;border-color:#2563eb;box-shadow:0 4px 12px rgba(37,99,235,0.25)}
+.btn-p:disabled{opacity:0.5;cursor:not-allowed}
+.btn-s{background:#22c55e;color:#fff}
+.btn-w{width:100%;justify-content:center}
+textarea,input,select{width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:8px 12px;font-size:14px;outline:none}
+textarea:focus,input:focus,select:focus{border-color:#60a5fa;box-shadow:0 0 0 3px rgba(96,165,250,0.15)}
+textarea{resize:vertical;font-family:inherit}
+.grid2{display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:1024px){.grid2{grid-template-columns:2fr 1fr}}
+.vg{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+@media(min-width:640px){.vg{grid-template-columns:repeat(3,1fr)}}
+.vc{padding:10px;border-radius:8px;border:1px solid #e2e8f0;cursor:pointer;font-size:13px;background:#fff}
+.vc.selected{border-color:#60a5fa;background:#eff6ff}
+.bg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:8px}
+.bt{aspect-ratio:9/16;border-radius:8px;overflow:hidden;border:2px solid #e2e8f0;cursor:pointer}
+.bt.selected{border-color:#2563eb}
+.bt img{width:100%;height:100%;object-fit:cover}
+.ag{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.tag{padding:5px 12px;border-radius:8px;font-size:13px;border:1px solid #e2e8f0;cursor:pointer;background:#fff}
+.tag.selected{background:#eff6ff;border-color:#60a5fa;color:#2563eb}
+.dg{display:flex;gap:6px}
+.dc{flex:1;padding:10px;border-radius:8px;border:1px solid #e2e8f0;cursor:pointer;text-align:center;background:#fff;font-size:13px}
+.dc.selected{border-color:#60a5fa;background:#eff6ff}
+.alert{padding:10px 14px;border-radius:8px;font-size:13px;margin-bottom:12px}
+.alert-e{background:#fef2f2;border:1px solid #fecaca;color:#dc2626}
+.alert-i{background:#eff6ff;border:1px solid #bfdbfe;color:#2563eb}
+.mo{position:fixed;inset:0;background:rgba(0,0,0,0.4);display:flex;align-items:center;justify-content:center;z-index:100}
+.md{background:#fff;border-radius:12px;padding:24px;width:100%;max-width:400px;box-shadow:0 20px 60px rgba(0,0,0,0.2)}
+.tg,.vg{display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:640px){.tg{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:1024px){.tg,.vg{grid-template-columns:repeat(3,1fr)}}
+.tm{font-size:12px;color:#94a3b8;margin:8px 0;line-height:1.6}
+.es{text-align:center;padding:64px 16px;color:#94a3b8}
+.sp::after{content:"";width:32px;height:32px;border:3px solid #e2e8f0;border-top-color:#2563eb;border-radius:50%;display:block;animation:s .6s linear infinite;margin:48px auto}
+@keyframes s{to{transform:rotate(360deg)}}
+.ul{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:8px;font-size:13px;border:1px dashed #cbd5e1;cursor:pointer;background:#fff}
+.ul input{display:none}
+.si{margin-top:8px;font-size:12px;color:#2563eb}
+.pt{font-size:18px;font-weight:600;color:#334155;margin-bottom:24px}
+.tg{display:grid;grid-template-columns:1fr;gap:16px}
+.no{text-align:center;padding:64px 16px;color:#94a3b8}
+.no svg{width:48px;height:48px;margin-bottom:12px;opacity:0.3}
+</style>
+</head>
+<body>
+<nav><div class="logo">解压视频生成器</div><div class="tabs"><a href="#" class="active" data-p="editor" onclick="sp('editor')">编辑器</a><a href="#" data-p="templates" onclick="sp('templates')">模板</a><a href="#" data-p="videos" onclick="sp('videos')">作品</a></div></nav>
+<main>
+<div id="pe" class="page active"><div class="grid2"><div class="lc">
+<div class="card"><div class="ct">文案输入</div><textarea id="t" rows="5" placeholder="输入或粘贴你的文案..."></textarea><div style="margin-top:4px;font-size:12px;color:#94a3b8">已输入 <span id="cc">0</span> 字</div></div>
+<div class="card"><div class="ct">朗读音色</div><div id="vl" class="vg"></div><div style="margin-top:8px"><button class="btn" onclick="preview()" id="bp">试听</button><audio id="ap" style="display:none"></audio></div></div>
+<div class="card"><div class="ct">背景音乐</div><div id="bl" class="ag"></div><label class="ul">上传 BGM<input type="file" accept=".mp3,.wav,.ogg" onchange="upB(this)"></label><div id="bs" class="si"></div></div>
+<div class="card"><div class="ct">底图选择</div><div id="gl" class="bg"></div><label class="ul">上传底图<input type="file" accept=".jpg,.jpeg,.png,.webp" onchange="upG(this)"></label></div>
+<div class="card"><div class="ct">字幕设置</div><label><input type="checkbox" checked onchange="ts(this.checked)"> 显示字幕</label><div id="ss" style="margin-top:8px" class="vg"><div>字体<br><select id="sf"><option value="SimHei">黑体</option><option value="Microsoft YaHei">微软雅黑</option><option value="KaiTi">楷体</option></select></div><div>颜色<br><input type="color" id="sc" value="#ffffff"></div><div>位置<br><select id="sp"><option value="top">顶部</option><option value="middle">中间</option><option value="bottom" selected>底部</option></select></div><div>大小<br><select id="sz"><option value="small">小</option><option value="medium" selected>中</option><option value="large">大</option></select></div></div></div>
+</div><div class="rc">
+<div class="card"><div class="ct">视频时长</div><div class="dg" id="dg"><div class="tag" onclick="sd(this,'short')">短篇 30s</div><div class="tag selected" onclick="sd(this,'medium')">中篇 60s</div><div class="tag" onclick="sd(this,'long')">长篇 120s</div></div></div>
+<button class="btn btn-p btn-w" style="padding:12px" onclick="syn()" id="bs2"><span id="bst">合成视频</span></button>
+<button class="btn btn-w" onclick="os()">保存为模板</button>
+<div id="aa"></div>
+<div id="ra" style="display:none"><div class="card"><div class="ct">合成完成</div><video id="rv" controls></video><a id="rd" class="btn btn-s btn-w" style="margin-top:10px" href="#">下载视频</a></div></div>
+</div></div></div>
+<div id="pt" class="page"><div class="pt">我的模板</div><div id="tl"></div></div>
+<div id="pv" class="page"><div class="pt">我的作品</div><div id="vl2"></div></div>
+</main>
+<div id="sm" style="display:none"><div class="mo" onclick="cs(event)"><div class="md" onclick="event.stopPropagation()"><h3 style="margin-bottom:16px">保存模板</h3><input type="text" id="tni" placeholder="输入模板名称，如「雨天森林治愈风」"><button class="btn btn-p btn-w" style="margin-top:12px" onclick="sv()">保存</button></div></div></div>
+<script>
+var S={v:[],b:[],g:[],sv:"",sb:"",sg:"",sd:"medium",se:true};
+async function api(p,o){var r=await fetch(p,o);if(!r.ok){var e;try{e=await r.text()}catch(e2){e=r.statusText};throw Error(e)}return r}
+(async function(){try{var r=await Promise.all([api("/api/presets/voices").then(function(r){return r.json()}),api("/api/presets/bgm").then(function(r){return r.json()}),api("/api/presets/bg-images").then(function(r){return r.json()})]);S.v=r[0];S.b=r[1];S.g=r[2];R();if(r[0].length)S.sv=r[0][0].id}catch(e){E("load err: "+e.message)}})();
+function R(){var h=S.v.map(function(v){return '<div class="vc'+(S.sv===v.id?" selected":"")+'" onclick="selVoice(\""+v.id+"\")"><div>微软-'+v.name+'</div><div style="font-size:11px;color:#94a3b8">'+v.gender+" "+v.style+"</div></div>"});document.getElementById("vl").innerHTML=h.join("")
+var h2=S.b.map(function(b){return '<div class="tag'+(S.sb===b.url?" selected":"")+'" onclick="selBgm(\""+b.url+"\",\""+b.name+"\")">'+b.name+"</div>"});document.getElementById("bl").innerHTML=h2.join("")
+var h3=S.g.map(function(i){return '<div class="bt'+(S.sg===i.url?" selected":"")+'" onclick="selBg(\""+i.url+"\")"><img src="'+i.url+'" alt="'+i.name+'" loading="lazy"></div>"});document.getElementById("gl").innerHTML=h3.join("")}
+function selVoice(id){S.sv=id;R()}function selBgm(u,n){S.sb=u;document.getElementById("bs").textContent="已选: "+n;R()}function selBg(u){S.sg=u;R()}
+function sd(el,v){document.querySelectorAll("#dg .tag").forEach(function(c){c.classList.remove("selected")});el.classList.add("selected");S.sd=v}
+function ts(e){S.se=e;document.getElementById("ss").style.display=e?"grid":"none"}
+document.getElementById("t").addEventListener("input",function(){document.getElementById("cc").textContent=this.value.length})
+async function preview(){var t=document.getElementById("t").value.trim();if(!t){E("请输入文案");return}var btn=document.getElementById("bp");btn.disabled=true;btn.innerHTML="...";try{var f=new FormData();f.append("text",t);f.append("voice",S.sv);var r=await api("/api/tts-preview",{method:"POST",body:f});var b=await r.blob();var u=URL.createObjectURL(b);var a=document.getElementById("ap");a.src=u;a.play();btn.innerHTML="播放中...";a.onended=function(){btn.innerHTML="试听";btn.disabled=false}}catch(e){E("试听失败: "+e.message);btn.innerHTML="试听";btn.disabled=false}}
+async function syn(){var t=document.getElementById("t").value.trim();if(!t){E("请输入文案");return}var btn=document.getElementById("bs2");btn.disabled=true;btn.innerHTML="...";document.getElementById("ra").style.display="none";hideAlert();try{var f=new FormData();f.append("text",t);f.append("voice",S.sv);f.append("bgm",S.sb||"");f.append("bg_image",S.sg||"");f.append("target_duration",S.sd);f.append("subtitle_enabled",S.se);f.append("subtitle_font",document.getElementById("sf").value);f.append("subtitle_color",document.getElementById("sc").value);f.append("subtitle_position",document.getElementById("sp").value);f.append("subtitle_size",document.getElementById("sz").value);var d=await api("/api/synthesize",{method:"POST",body:f}).then(function(r){return r.json()});document.getElementById("rv").src=d.url;document.getElementById("rd").href=d.url;document.getElementById("ra").style.display="block";loadV()}catch(e){E("合成失败: "+e.message)}finally{btn.disabled=false;document.getElementById("bst").textContent="合成视频";btn.innerHTML='<span id="bst">合成视频</span>'}}
+async function upB(i){var f=i.files[0];if(!f)return;try{var fd=new FormData();fd.append("file",f);var d=await api("/api/upload/bgm",{method:"POST",body:fd}).then(function(r){return r.json()});S.b.push(d);S.sb=d.url;document.getElementById("bs").textContent="已选: "+d.name;R()}catch(e){E("上传失败: "+e.message)}i.value=""}
+async function upG(i){var f=i.files[0];if(!f)return;try{var fd=new FormData();fd.append("file",f);var d=await api("/api/upload/bg-image",{method:"POST",body:fd}).then(function(r){return r.json()});S.g.unshift(d);if(!S.sg)S.sg=d.url;R()}catch(e){E("上传失败: "+e.message)}i.value=""}
+async function loadT(){var el=document.getElementById("tl");try{var d=await api("/api/templates").then(function(r){return r.json()});if(d.length===0){el.innerHTML='<div class="no"><p>还没有保存的模板</p><div style="font-size:12px">在编辑器中合成视频前，可以先保存配置为模板</div></div>';return}el.innerHTML='<div class="tg">'+d.map(function(t){var c=typeof t.config==="string"?JSON.parse(t.config):t.config;var dr=c.target_duration==="short"?"短篇":c.target_duration==="long"?"长篇":"中篇";return'<div class="card" style="margin-bottom:0"><div style="font-weight:500;margin-bottom:8px">'+t.name+'</div><div class="tm">音色: '+(c.voice||"默认")+'<br>时长: '+dr+'<br>字幕: '+(c.subtitle&&c.subtitle.enabled?"开启":"关闭")+(c.text?'<br>文案: '+c.text.substring(0,50)+(c.text.length>50?"...":""):"")+'</div><button class="btn btn-w" onclick="app('+t.id+')">使用此模板</button><button class="btn btn-w" style="margin-top:4px" onclick="delT('+t.id+')">删除</button></div>'}).join('')+'</div>'}catch(e){el.innerHTML='<div class="alert alert-e">'+e.message+'</div>'}}
+async function app(id){try{var d=await api("/api/templates").then(function(r){return r.json()});var t=d.find(function(x){return x.id===id});if(!t)return;var c=typeof t.config==="string"?JSON.parse(t.config):t.config;if(c.text){document.getElementById("t").value=c.text;document.getElementById("cc").textContent=c.text.length}if(c.voice){S.sv=c.voice;R()}if(c.bgm){S.sb=c.bgm;R()}if(c.bg_image){S.sg=c.bg_image;R()}if(c.target_duration){S.sd=c.target_duration}if(c.subtitle){S.se=c.subtitle.enabled!==false;document.querySelector("input[type=checkbox]").checked=S.se;ts(S.se);if(c.subtitle.font)document.getElementById("sf").value=c.subtitle.font;if(c.subtitle.color)document.getElementById("sc").value=c.subtitle.color;if(c.subtitle.position)document.getElementById("sp").value=c.subtitle.position;if(c.subtitle.size)document.getElementById("sz").value=c.subtitle.size}sp("editor");showAlert("模板已加载")}catch(e){E(e.message)}}
+async function delT(id){if(!confirm("确定删除?"))return;try{await api("/api/templates/"+id,{method:"DELETE"});loadT()}catch(e){E(e.message)}}
+function os(){document.getElementById("tni").value="";document.getElementById("sm").style.display="block"}
+function cs(e){if(e)e.stopPropagation();document.getElementById("sm").style.display="none"}
+async function sv(){var n=document.getElementById("tni").value.trim();if(!n)return;try{var c={text:document.getElementById("t").value,voice:S.sv,bgm:S.sb,bg_image:S.sg,target_duration:S.sd,subtitle:{enabled:S.se,font:document.getElementById("sf").value,color:document.getElementById("sc").value,position:document.getElementById("sp").value,size:document.getElementById("sz").value}};var f=new FormData();f.append("name",n);f.append("config",JSON.stringify(c));await api("/api/templates",{method:"POST",body:f});cs(null);showAlert("模板已保存");loadT()}catch(e){E(e.message)}}
+async function loadV(){var el=document.getElementById("vl2");try{var d=await api("/api/videos").then(function(r){return r.json()});if(d.length===0){el.innerHTML='<div class="no"><p>还没有合成的视频</p></div>';return}el.innerHTML='<div class="tg">'+d.map(function(v){var c=v.config?(typeof v.config==="string"?JSON.parse(v.config):v.config):null;return'<div class="card" style="padding:0;overflow:hidden;margin-bottom:0"><video src="'+v.url+'" controls style="width:100%;aspect-ratio:9/16;background:#000;object-fit:cover"></video><div style="padding:12px;font-size:12px;color:#94a3b8">'+(c?'<div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">文案: '+c.text.substring(0,40)+'</div><div>音色: '+c.voice+"</div>":"")+'<a href="'+v.url+'" download class="btn btn-w" style="margin-top:4px">下载</a></div></div>'}).join('')+'</div>'}catch(e){el.innerHTML='<div class="alert alert-e">'+e.message+'</div>'}}
+function sp(n){document.querySelectorAll(".page").forEach(function(p){p.classList.remove("active")});document.getElementById("p"+({editor:"e",templates:"t",videos:"v"})[n] || "e").classList.add("active");document.querySelectorAll(".tabs a").forEach(function(l){l.classList.toggle("active",l.dataset.p===n)});window.scrollTo(0,0);if(n==="templates")loadT();if(n==="videos")loadV()}
+function E(m){document.getElementById("aa").innerHTML='<div class="alert alert-e">'+m+'</div>';setTimeout(function(){document.getElementById("aa").innerHTML=""},5000)}
+function showAlert(m){document.getElementById("aa").innerHTML='<div class="alert alert-i">'+m+'</div>';setTimeout(function(){document.getElementById("aa").innerHTML=""},3000)}
+function hideAlert(){document.getElementById("aa").innerHTML=""}
+</script></body></html>
